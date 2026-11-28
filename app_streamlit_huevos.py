@@ -4,7 +4,6 @@
 # Coloca best_yolov8s.pt (o best.pt) en la misma carpeta que este archivo.
 from pathlib import Path
 
-import numpy as np
 import streamlit as st
 from PIL import Image, ImageOps
 from ultralytics import YOLO
@@ -39,9 +38,9 @@ archivos = st.file_uploader(
 
 for archivo in archivos or []:
     imagen = ImageOps.exif_transpose(Image.open(archivo)).convert("RGB")
-    resultado = modelo.predict(source=np.array(imagen), conf=conf, imgsz=640, verbose=False)[0]
+    resultado = modelo.predict(source=imagen, conf=conf, imgsz=640, verbose=False)[0]   # PIL = RGB
     n = len(resultado.boxes)
-    anotada = Image.fromarray(resultado.plot()[:, :, ::-1])   # BGR -> RGB
+    anotada = Image.fromarray(resultado.plot()[:, :, ::-1])   # plot() devuelve BGR -> RGB
 
     col1, col2 = st.columns(2)
     col1.image(imagen, caption=f"Original: {archivo.name}", use_container_width=True)
